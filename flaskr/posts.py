@@ -15,7 +15,7 @@ def list_posts(db, limit, offset):
     """Posts for one page, newest first, with their comment and like counts."""
     return db.execute(
         "SELECT p.id, p.title, p.body, p.created, p.author_id, u.username,"
-        " COUNT(c.id) AS comment_count, COUNT(l.user_id) AS like_count"
+        " COUNT(DISTINCT c.id) AS comment_count, COUNT(DISTINCT l.user_id) AS like_count"
         " FROM post p JOIN user u ON p.author_id = u.id"
         " LEFT JOIN comment c ON c.post_id = p.id"
         " LEFT JOIN post_like l ON l.post_id = p.id"
