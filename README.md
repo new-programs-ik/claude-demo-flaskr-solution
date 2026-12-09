@@ -1,4 +1,8 @@
-# Claude Demo: Flaskr
+# Claude Demo: Flaskr (solved version)
+
+One possible solution to the debugging lab: both bugs fixed and both features built. All tests pass.
+
+Each task is one commit, so you can read the changes task by task with `git log -p` or in the Commits tab on GitHub. The lab itself is at https://github.com/new-programs-ik/claude-demo-flaskr.
 
 Flaskr is a small blog built with Python and Flask. People can register, log in, write posts, edit or delete their own posts, like posts, and comment on them. The home page is paginated. It has **two bugs to fix and two features to add**, and you work on all of it with Claude Code.
 
@@ -21,18 +25,18 @@ The app is about 550 lines of Python in six files, with a test suite next to it,
 
 ```
 Browser
-   │
-   ▼
+   â”‚
+   â–¼
 flaskr/__init__.py     creates the app and plugs in the parts below
-   │
-   ├── auth.py         register, log in, log out, "must be logged in" check
-   ├── blog.py         the views: list, detail, create, update, delete, like, comment
-   ├── posts.py        the SQL that reads posts, with comment and like counts
-   ├── pagination.py   works out pages, offsets and prev/next
-   └── db.py           opens the SQLite database, init-db and seed-db commands
-          │
-          ▼
-   schema.sql          four tables: user, post, comment and post_like
+   â”‚
+   â”œâ”€â”€ auth.py         register, log in, log out, "must be logged in" check
+   â”œâ”€â”€ blog.py         the views: list, detail, create, update, delete, like, comment
+   â”œâ”€â”€ posts.py        the SQL that reads posts, with comment and like counts
+   â”œâ”€â”€ pagination.py   works out pages, offsets and prev/next
+   â””â”€â”€ db.py           opens the SQLite database, init-db and seed-db commands
+          â”‚
+          â–¼
+   schema.sql          six tables: user, post, comment, post_like, tag and post_tag
    instance/flaskr.sqlite   the database file (created on your machine)
 
 templates/             HTML pages (Jinja), one folder per part: auth/ and blog/
@@ -48,8 +52,8 @@ You need **Python 3.10 or newer** and **Git**.
 
 **1. Get the code**
 ```
-git clone https://github.com/new-programs-ik/claude-demo-flaskr.git
-cd claude-demo-flaskr
+git clone https://github.com/new-programs-ik/claude-demo-flaskr-solution.git
+cd claude-demo-flaskr-solution
 ```
 
 **2. Create and activate a virtual environment**
@@ -88,7 +92,7 @@ Open http://127.0.0.1:5000 in your browser. Stop the server with Ctrl+C.
 ```
 pytest
 ```
-Some tests fail. That is on purpose: see the tasks below.
+All tests pass in this version.
 
 To start again with a clean database, run `flask --app flaskr init-db` and then `flask --app flaskr seed-db`.
 
@@ -104,14 +108,14 @@ Run everything with Claude Code. Try the steps yourself, ask Claude to do the sa
 pytest
 ```
 
-The last line tells you how many tests failed. They fail on purpose. Each of the first three tasks has its own test file, so you can run one task at a time:
+The last line shows the result. Each task has its own test file, so you can run one task at a time:
 
 | Task | Run this |
 |---|---|
 | Bug 1 | `pytest tests/test_bug1_pagination.py` |
 | Bug 2 | `pytest tests/test_bug2_counts.py` |
 | Feature 1 | `pytest tests/test_feature1_search.py` |
-| Feature 2 | No tests yet. Writing them is part of the task. |
+| Feature 2 | `pytest tests/test_feature2_tags.py` |
 
 ### Bug 1: the pages
 
