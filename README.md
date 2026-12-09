@@ -4,7 +4,7 @@ One possible solution to the debugging lab: both bugs fixed and both features bu
 
 Each task is one commit, so you can read the changes task by task with `git log -p` or in the Commits tab on GitHub. The lab itself is at https://github.com/new-programs-ik/claude-demo-flaskr.
 
-Flaskr is a small blog built with Python and Flask. People can register, log in, write posts, edit or delete their own posts, like posts, and comment on them. The home page is paginated. It has **two bugs to fix and two features to add**, and you work on all of it with Claude Code.
+Flaskr is a small blog built with Python and Flask. People can register, log in, write posts, edit or delete their own posts, like posts, and comment on them. The home page is paginated. In this version **both bugs are fixed and both features are built**.
 
 The app is about 550 lines of Python in six files, with a test suite next to it, so you can skim all of it in a few minutes.
 
@@ -92,23 +92,22 @@ Open http://127.0.0.1:5000 in your browser. Stop the server with Ctrl+C.
 ```
 pytest
 ```
-All tests pass in this version.
+All 85 tests pass in this version.
 
 To start again with a clean database, run `flask --app flaskr init-db` and then `flask --app flaskr seed-db`.
 
-## Your tasks
+## What was changed
 
-There are **two bugs to fix** and **two features to add**. Do them in any order: they do not depend on each other. Each task teaches a different skill, and each one gives you less help than the one before.
+Each task is one commit. Open the commit to see exactly what changed.
 
-Run everything with Claude Code. Try the steps yourself, ask Claude to do the same, and compare.
+| Task | What was wrong or missing | The change |
+|---|---|---|
+| Bug 1: the pages | The page count rounded down, in two places, and the offset used a fixed page size of 4 instead of 5 | `flaskr/pagination.py`: round up with `math.ceil`, and use the page's own size |
+| Bug 2: the numbers | Joining comments and likes in one query multiplied the rows, so the counts were too high | `flaskr/posts.py`: count distinct comments and likes |
+| Feature 1: search | Readers could not find old posts | Search by title, body and author on the home page. Values go in as SQL parameters, `%` and `_` are plain characters, and the search stays in the page links |
+| Feature 2: tags | Writers could not label posts | Tags on create and edit, tag links on the list and post pages, and `/?tag=python` to filter, together with search and pages |
 
-### See what is failing
-
-```
-pytest
-```
-
-The last line shows the result. Each task has its own test file, so you can run one task at a time:
+Run one task's tests at a time:
 
 | Task | Run this |
 |---|---|
@@ -117,32 +116,7 @@ The last line shows the result. Each task has its own test file, so you can run 
 | Feature 1 | `pytest tests/test_feature1_search.py` |
 | Feature 2 | `pytest tests/test_feature2_tags.py` |
 
-### Bug 1: the pages
-
-There may be a bug around how the home page splits posts into pages. The blog has thirteen posts. Open the home page, click through the pages, and see whether you can read all of them, once each.
-
-### Bug 2: the numbers
-
-There may be a bug around the like and comment numbers. Compare the numbers on the home page with the numbers on each post's own page. Do they agree for every post?
-
-### Feature 1: search
-
-Readers cannot find old posts. Add search to the home page. The rules are already written, as tests, in `tests/test_feature1_search.py`. Read them first: they are your spec.
-
-### Feature 2: tags
-
-Writers want to label their posts, and readers want to click a label to see every post that has it. There are no tests and no detailed spec for this one. Decide what "done" means, plan it, then build it.
-
-### The playbook
-
-Use the same steps on any repository you have never seen:
-
-1. **Run it.** Start the app and click around.
-2. **Run the tests.** Count the failures and note which files they are in.
-3. **Narrow it down.** Read one failure. Which code does it reach?
-4. **Ask Claude to spot something odd.** Ask for the likely causes and the reasons. No edits yet.
-5. **Make the smallest fix.** Read the diff before you accept it.
-6. **Prove it.** Run all the tests again, then check the app.
+This is one possible solution. Your own version can look different, as long as the tests pass.
 
 ## Troubleshooting
 
