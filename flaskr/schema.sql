@@ -1,6 +1,8 @@
 -- Initialize the database.
 -- Drop any existing data and create empty tables.
 
+DROP TABLE IF EXISTS post_tag;
+DROP TABLE IF EXISTS tag;
 DROP TABLE IF EXISTS post_like;
 DROP TABLE IF EXISTS comment;
 DROP TABLE IF EXISTS post;
@@ -37,4 +39,17 @@ CREATE TABLE post_like (
   PRIMARY KEY (post_id, user_id),
   FOREIGN KEY (post_id) REFERENCES post (id),
   FOREIGN KEY (user_id) REFERENCES user (id)
+);
+
+CREATE TABLE tag (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT UNIQUE NOT NULL
+);
+
+CREATE TABLE post_tag (
+  post_id INTEGER NOT NULL,
+  tag_id INTEGER NOT NULL,
+  PRIMARY KEY (post_id, tag_id),
+  FOREIGN KEY (post_id) REFERENCES post (id),
+  FOREIGN KEY (tag_id) REFERENCES tag (id)
 );

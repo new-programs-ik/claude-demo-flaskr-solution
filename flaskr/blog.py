@@ -14,6 +14,9 @@ from .posts import count_posts
 from .posts import get_post_row
 from .posts import list_comments
 from .posts import list_posts
+from .posts import parse_tags
+from .posts import set_tags
+from .posts import tags_for
 
 PER_PAGE = 5
 
@@ -25,9 +28,23 @@ def index():
     """Show one page of posts, most recent first."""
     db = get_db()
     q = request.args.get("q", "").strip()
-    page = paginate(count_posts(db, q), request.args.get("page", 1, type=int), PER_PAGE)
-    posts = list_posts(db, page.per_page, page.offset, q)
-    return render_template("blog/index.html", posts=posts, page=page, q=q)
+    tag = request.args.get("tag", "").strip().lower()
+    page = paginate(
+        count_posts(db, q, tag), request.args.get("page", 1, type=int), PER_PAGE
+    )
+    posts = list_posts(db, page.per_page, page.offset, q, tag)
+    return render_template(
+        "blog/index.html",
+        posts=posts,
+        page=page,
+        q=q,
+        tag=tag,
+        tags=_page_tags(db, posts),
+    )
+
+
+def _page_tags(db, posts):
+    return tags_for(db, [p["id"] for p in posts])
 
 
 def get_post(id, check_author=True):
@@ -78,10 +95,11 @@ def create():
             flash(error)
         else:
             db = get_db()
-            db.execute(
+            cur = db.execute(
                 "INSERT INTO post (title, body, author_id) VALUES (?, ?, ?)",
                 (title, body, g.user["id"]),
             )
+            set_tags(db, cur.lastrowid, parse_tags(request.form.get("tags")))
             db.commit()
             return redirect(url_for("blog.index"))
 
@@ -109,10 +127,13 @@ def update(id):
             db.execute(
                 "UPDATE post SET title = ?, body = ? WHERE id = ?", (title, body, id)
             )
+            set_tags(db, id, parse_tags(request.form.get("tags")))
             db.commit()
             return redirect(url_for("blog.index"))
 
-    return render_template("blog/update.html", post=post)
+    return render_template(
+        "blog/update.html", post=post, tags=tags_for(get_db(), [id]).get(id, [])
+    )
 
 
 @bp.route("/<int:id>/delete", methods=("POST",))
@@ -127,6 +148,7 @@ def delete(id):
     db = get_db()
     db.execute("DELETE FROM comment WHERE post_id = ?", (id,))
     db.execute("DELETE FROM post_like WHERE post_id = ?", (id,))
+    db.execute("DELETE FROM post_tag WHERE post_id = ?", (id,))
     db.execute("DELETE FROM post WHERE id = ?", (id,))
     db.commit()
     return redirect(url_for("blog.index"))
@@ -139,7 +161,12 @@ def detail(id):
     post = get_post_row(db, id)
     if post is None:
         abort(404, f"Post id {id} doesn't exist.")
-    return render_template("blog/detail.html", post=post, comments=list_comments(db, id))
+    return render_template(
+        "blog/detail.html",
+        post=post,
+        comments=list_comments(db, id),
+        tags=tags_for(db, [id]).get(id, []),
+    )
 
 
 @bp.route("/<int:id>/comment", methods=("POST",))
